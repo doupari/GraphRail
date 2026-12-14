@@ -13,7 +13,7 @@ graphs, so each one is traceable to the comparison that produced it.
 
 <p align="center"><img src="assets/motivation.png" width="540" alt="A trajectory whose final answer is right while an intermediate claim is unsupported"></p>
 
-## Three axes, six states
+## Methodology
 
 <p align="center"><img src="assets/overview.png" width="860" alt="GraphRail overview: a graph extractor builds the question, document and reasoning graphs, and the Q-T, Q-D and D-T alignments give a per-requirement diagnosis"></p>
 
@@ -82,9 +82,8 @@ python scripts/run_offline.py \
 ```
 
 Each step is judged against the documents retrieved **before** it, so later
-evidence cannot justify an earlier claim. A trajectory is flagged when any
-step is `UNSUPPORTED` or `CONFLICT`, or any requirement is still `MISSING`
-after the final turn.
+evidence cannot justify an earlier claim. A trajectory is flagged when any step
+is `UNSUPPORTED` or `CONFLICT`, or a requirement is still `MISSING` at the end.
 
 Input is JSONL, one trajectory per line:
 
@@ -100,22 +99,10 @@ Add top-level `requirements` and per-turn `asserted_triples` /
 
 ## Online: steer a running agent
 
-```python
-from graphrail import OnlineSteering
-from graphrail.config import build_verifier, load_config
-
-steering = OnlineSteering(build_verifier(load_config()), question)
-
-for turn in agent.run():
-    feedback = steering.step(turn.think_text, turn.documents)
-    if feedback:
-        turn.next_prompt += feedback.text   # appended, never substituted
-```
-
-Online a step sees everything retrieved **through** the current turn. Each
-state maps to a status line in one `<vg_hint>` block: `GROUNDED` and `UNUSED`
-confirm the evidence found, the other four report what is wrong and suggest a
-targeted next search.
+`OnlineSteering.step(think, documents)` returns the hint to append after a
+retrieval. Here a step may use everything retrieved **through** the current
+turn. Each state becomes one status line, and the agent still writes its own
+queries and answer:
 
 ```
 <vg_hint>
@@ -126,20 +113,15 @@ Suggested next search: "Ho Ching" has spouse.
 </vg_hint>
 ```
 
-The agent still writes its own queries and answer.
-
-`python scripts/run_online.py --trajectories <file>` replays a trajectory and
-prints the feedback, with no agent attached.
+`python scripts/run_online.py --trajectories <file>` prints the feedback for a
+recorded trajectory, with no agent attached.
 
 ## Configuration
 
 `configs/default.yaml` holds the paper's settings (`θ = 0.60`, `top_k = 3`,
-BGE-large-en-v1.5); `--threshold` and `--top-k` override per run. `θ` is
-calibrated for BGE-large, so re-tune it if you change `encoder.name`.
-
-`online.content` selects how much of the hint is kept, for the feedback
-ablation: `full` is the template above, `requirements` drops the
-`Suggested next search` line, and `query` keeps nothing else.
+BGE-large-en-v1.5), overridable per run with `--threshold` and `--top-k`.
+`online.content` keeps the whole hint (`full`), drops the suggested search
+(`requirements`), or keeps only it (`query`).
 
 ## Layout
 

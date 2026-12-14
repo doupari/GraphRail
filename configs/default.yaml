@@ -6,6 +6,7 @@
 
 verifier:
   # Field-level acceptance threshold for an alignment (theta in Eq. 2).
+  # Calibrated for the encoder below; re-tune it if you change `encoder.name`.
   threshold: 0.60
   # Candidates kept from whole-triple retrieval before field-wise scoring.
   top_k: 3
