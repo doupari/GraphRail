@@ -1,0 +1,54 @@
+# GraphRail defaults -- the configuration reported in the paper.
+#
+# Nothing here is tied to a particular machine: point `extractor.base_url` at
+# any OpenAI-compatible server, or switch `extractor.backend` to `local` to
+# run the extractor in-process.
+
+verifier:
+  # Field-level acceptance threshold for an alignment (theta in Eq. 2).
+  threshold: 0.60
+  # Candidates kept from whole-triple retrieval before field-wise scoring.
+  top_k: 3
+  # Propagate a value recovered by an accepted alignment to other
+  # requirements that share the same ENTk slot.
+  propagate_slots: true
+  # Also ground asserted reasoning triples that match no requirement.
+  ground_claims: true
+
+encoder:
+  name: BAAI/bge-large-en-v1.5
+  device: null        # null -> cuda when available, else cpu
+  batch_size: 64
+
+extractor:
+  backend: openai     # openai | local
+  base_url: http://localhost:8000/v1
+  api_key: EMPTY
+  timeout: 120
+
+  # Model names to request. For the openai backend these must match the
+  # --lora-modules names the server was started with; for the local backend
+  # they are adapter paths or hub ids.
+  question_model: question
+  document_model: document
+  think_model: think
+
+  # Only for backend: local
+  base_model: Qwen/Qwen3-4B-Instruct-2507
+  question_adapter: null     # path or hub id of the question adapter
+  document_adapter: null
+  think_adapter: null
+  device: auto
+  dtype: bfloat16
+
+  max_new_tokens: 512
+  temperature: 0.0
+
+online:
+  # What the hint carries:
+  #   full          requirement + status (+ evidence value) + next search
+  #   requirements  the same, without the next-search line
+  #   query         nothing but the next-search lines
+  content: full
+  # Wrap the hint in <vg_hint> ... </vg_hint>.
+  tagged: true

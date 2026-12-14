@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "graphrail"
+version = "1.0.0"
+description = "Graph-grounded step-level verification for search-augmented reasoning"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { file = "LICENSE" }
+dependencies = [
+    "numpy>=1.24",
+    "sentence-transformers>=2.6",
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+local = ["torch>=2.1", "transformers>=4.44", "peft>=0.11"]
+
+[project.urls]
+Paper = "https://arxiv.org/abs/2611.06662"
+Source = "https://github.com/doupari/GraphRail"
+
+[tool.setuptools]
+packages = ["graphrail"]

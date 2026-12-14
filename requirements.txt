@@ -1,0 +1,10 @@
+# Core verifier
+numpy>=1.24
+sentence-transformers>=2.6
+PyYAML>=6.0
+
+# Needed only for the `local` extractor backend (in-process generation).
+# The `openai` backend talks to a server over HTTP and needs none of these.
+# transformers>=4.44
+# torch>=2.1
+# peft>=0.11
